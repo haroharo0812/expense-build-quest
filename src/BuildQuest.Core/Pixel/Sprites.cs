@@ -1,0 +1,322 @@
+namespace BuildQuest.Core.Pixel;
+
+/// <summary>16 色パレット (PICO-8 と同じ並び)。番号 0〜15 を 16 進 1 文字で書く。</summary>
+public static class Palette
+{
+    public const int Black = 0, Navy = 1, Plum = 2, Forest = 3, Brown = 4, Slate = 5, Silver = 6, White = 7,
+        Red = 8, Orange = 9, Yellow = 10, Green = 11, Sky = 12, Lavender = 13, Pink = 14, Peach = 15;
+
+    public static readonly uint[] Argb =
+    [
+        0xFF000000, 0xFF1D2B53, 0xFF7E2553, 0xFF008751,
+        0xFFAB5236, 0xFF5F574F, 0xFFC2C3C7, 0xFFFFF1E8,
+        0xFFFF004D, 0xFFFFA300, 0xFFFFEC27, 0xFF00E436,
+        0xFF29ADFF, 0xFF83769C, 0xFFFF77A8, 0xFFFFCCAA,
+    ];
+
+    /// <summary>'.' と ' ' は透明 (-1)。</summary>
+    public static int IndexOf(char c) => c switch
+    {
+        >= '0' and <= '9' => c - '0',
+        >= 'a' and <= 'f' => c - 'a' + 10,
+        >= 'A' and <= 'F' => c - 'A' + 10,
+        _ => -1,
+    };
+}
+
+/// <summary>ドット絵 1 枚。Pixels は パレット番号 (-1 = 透明)。</summary>
+public sealed class Sprite
+{
+    public string Name { get; }
+    public int Width { get; }
+    public int Height { get; }
+    public int[] Pixels { get; }
+
+    public Sprite(string name, IReadOnlyList<string> rows)
+    {
+        if (rows.Count == 0) throw new ArgumentException("空のドット絵です。", nameof(rows));
+        var w = rows[0].Length;
+        if (rows.Any(r => r.Length != w))
+            throw new ArgumentException($"{name}: 行の長さがそろっていません。", nameof(rows));
+
+        Name = name;
+        Width = w;
+        Height = rows.Count;
+        Pixels = new int[w * rows.Count];
+        for (var y = 0; y < rows.Count; y++)
+            for (var x = 0; x < w; x++)
+                Pixels[y * w + x] = Palette.IndexOf(rows[y][x]);
+    }
+
+    public int this[int x, int y] => Pixels[y * Width + x];
+}
+
+/// <summary>ゲームで使うドット絵の一覧。</summary>
+public static class SpriteBank
+{
+    public static readonly IReadOnlyDictionary<string, Sprite> All = Create();
+
+    public static Sprite Get(string name) => All[name];
+
+    private static Dictionary<string, Sprite> Create()
+    {
+        var list = new List<Sprite>
+        {
+            new("hero", [
+                "...8888...",
+                "..888888..",
+                "..88888888",
+                "..ffffff..",
+                "..f0ff0f..",
+                "..ffeeff..",
+                "...ffff...",
+                "..cccccc..",
+                ".cccccccc.",
+                ".fccccccf.",
+                "..cccccc..",
+                "..111111..",
+                "..11..11..",
+                "..44..44..",
+            ]),
+            new("hero2", [
+                "...8888...",
+                "..888888..",
+                "..88888888",
+                "..ffffff..",
+                "..f0ff0f..",
+                "..ffeeff..",
+                "...ffff...",
+                "..cccccc..",
+                ".cccccccc.",
+                ".fccccccf.",
+                "..cccccc..",
+                "..111111..",
+                ".11....11.",
+                ".44....44.",
+            ]),
+            new("hakase", [
+                "...666666...",
+                "..66666666..",
+                ".666ffff666.",
+                ".6f11ff11f6.",
+                "..ffffffff..",
+                "..ff6666ff..",
+                "...ffffff...",
+                "..77777777..",
+                ".7777887777.",
+                "777778877777",
+                "f7777887777f",
+                ".7777777777.",
+                ".7777777777.",
+                "..55....55..",
+                "..55....55..",
+                ".444....444.",
+            ]),
+            new("robot", [
+                ".....a......",
+                ".....5......",
+                "..66666666..",
+                "..6cc66cc6..",
+                "..6cc66cc6..",
+                "..66666666..",
+                "..65555556..",
+                "...666666...",
+                ".5666666665.",
+                ".5669aa9665.",
+                ".5666666665.",
+                "..66666666..",
+                "..55....55..",
+                ".555....555.",
+            ]),
+            new("person", [
+                "..0000..",
+                ".000000.",
+                ".0ffff0.",
+                ".f0ff0f.",
+                "..ffff..",
+                "11178711",
+                "11178711",
+                "f111111f",
+                ".111111.",
+                ".11..11.",
+                ".11..11.",
+                ".00..00.",
+            ]),
+            new("box", [
+                ".4444444444.",
+                "49999aa99994",
+                "49999aa99994",
+                "444444444444",
+                "49999aa99994",
+                "49999aa99994",
+                "49999aa99994",
+                "49999aa99994",
+                "444444444444",
+            ]),
+            new("file", [
+                "666666...",
+                "6777776..",
+                "67777776.",
+                "677777776",
+                "671111176",
+                "677777776",
+                "671111776",
+                "677777776",
+                "671111176",
+                "677777776",
+                "666666666",
+            ]),
+            new("db", [
+                "...cccccccc...",
+                ".cc77777777cc.",
+                "c777777777777c",
+                "cccc777777cccc",
+                "cccccccccccccc",
+                "cccccccccccccc",
+                "cccccccccccccc",
+                "11cccccccccc11",
+                "c111cccccc111c",
+                "cccc111111cccc",
+                "cccccccccccccc",
+                "cccccccccccccc",
+                "11cccccccccc11",
+                "c111cccccc111c",
+                ".ccc111111ccc.",
+                "...11111111...",
+            ]),
+            new("pc", [
+                "5555555555555555",
+                "5111111111111115",
+                "51bbbb1111111115",
+                "5111111111111115",
+                "51bbbbbbb1111115",
+                "5111111111111115",
+                "51bbbbb111111115",
+                "5111111111111115",
+                "5111111111111115",
+                "5555555555555555",
+                "......5555......",
+                ".....555555.....",
+                "...5555555555...",
+            ]),
+            new("gear", [
+                "....5....",
+                ".5.555.5.",
+                "..55555..",
+                ".555.555.",
+                "5555.5555",
+                ".555.555.",
+                "..55555..",
+                ".5.555.5.",
+                "....5....",
+            ]),
+            new("cloud", [
+                ".....7777.......",
+                "...77777777.....",
+                "..777777777777..",
+                ".77777777777777.",
+                "7777777777777777",
+                "7777777777777777",
+                ".66666666666666.",
+            ]),
+            new("stamp", [
+                "..8888..",
+                ".8....8.",
+                "8..88..8",
+                "8.8888.8",
+                "8..88..8",
+                "8.8..8.8",
+                ".8....8.",
+                "..8888..",
+            ]),
+            new("coin", [
+                "..aaa..",
+                ".a999a.",
+                "a9a9a9a",
+                "a99a99a",
+                "a9aaa9a",
+                ".a9a9a.",
+                "..aaa..",
+            ]),
+            new("lock", [
+                "..6666..",
+                ".6....6.",
+                ".6....6.",
+                ".6....6.",
+                "aaaaaaaa",
+                "a999999a",
+                "a990099a",
+                "a990099a",
+                "a999999a",
+                "aaaaaaaa",
+            ]),
+            new("bank", [
+                ".......66.......",
+                ".....666666.....",
+                "...6666666666...",
+                ".66666666666666.",
+                "6666666666666666",
+                ".77..77..77..77.",
+                ".77..77..77..77.",
+                ".77..77..77..77.",
+                ".77..77..77..77.",
+                ".77..77..77..77.",
+                "6666666666666666",
+                "5555555555555555",
+            ]),
+            new("star", [
+                "...a...",
+                "...a...",
+                "aaaaaaa",
+                ".aaaaa.",
+                "..aaa..",
+                ".aa.aa.",
+                "a.....a",
+            ]),
+            new("tree", [
+                "....33....",
+                "...3333...",
+                "..33b333..",
+                ".333333b3.",
+                "..333333..",
+                ".33b33333.",
+                "3333333b33",
+                ".33333333.",
+                "..333333..",
+                "....44....",
+                "....44....",
+                "....44....",
+                "...4444...",
+            ]),
+            new("house", [
+                "......88......",
+                ".....8888.....",
+                "....888888....",
+                "...88888888...",
+                "..8888888888..",
+                ".888888888888.",
+                "..9999999999..",
+                "..9cc9999449..",
+                "..9cc9999449..",
+                "..9999999449..",
+                "..9999999449..",
+                "55555555555555",
+            ]),
+            new("app", [
+                "cccccccccccc",
+                "c7c7cccccccc",
+                "cccccccccccc",
+                "c7777777777c",
+                "c7aa7777777c",
+                "c7777777777c",
+                "c7aaaa77777c",
+                "c7777777777c",
+                "c7aaa777777c",
+                "c7777777777c",
+                "c7777777777c",
+                "cccccccccccc",
+            ]),
+        };
+        return list.ToDictionary(s => s.Name);
+    }
+}

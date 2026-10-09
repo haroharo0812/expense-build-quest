@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BuildQuest.App/BuildQuest.App.csproj" />
+    <Project Path="src/BuildQuest.Core/BuildQuest.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BuildQuest.Tests/BuildQuest.Tests.csproj" />
+  </Folder>
+</Solution>
