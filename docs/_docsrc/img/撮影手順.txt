@@ -1,0 +1,5 @@
+2026-10-25 撮影
+1) 全画面 (00_*, 01_*, s*_*, 9x_*): dist\BuildQuest.exe --shots docs\_docsrc\img   (71 枚)
+2) 実際の窓 (w_*): keyshot.ps1 で起動しキー操作して PrintWindow
+   w_title / w_help        : -Steps "wait:3000;shot:w_title;key:112;wait:700;shot:w_help"
+   w_realbuild_running/done/il : タイトルで ↓↓ Enter → Enter (dotnet build) → 待つ → shot → Tab → shot
